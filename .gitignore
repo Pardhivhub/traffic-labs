@@ -1,0 +1,65 @@
+# Environments & Virtualenvs
+.venv/
+venv/
+env/
+.env
+.env.local
+.env.*.local
+.envrc
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Node / Next.js
+node_modules/
+.next/
+.vercel
+out/
+
+# Simulation Results & Logs
+/results/
+dashboards/*.html
+*.log
+backend/uvicorn_startup.log
+
+# Temporary files & SUMO outputs
+*.tmp
+*.bak
+*.backup
+
+# Structure files
+!.gitkeep
+
