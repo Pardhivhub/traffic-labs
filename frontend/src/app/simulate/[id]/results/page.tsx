@@ -14,6 +14,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8001";
 const EMPTY_OBJ: Record<string, any> = {};
 const EMPTY_ARR: any[] = [];
 
+import SimulationExplanation from "@/components/SimulationExplanation";
 import BengaluruReport, { type BengaluruDemo } from "@/components/BengaluruReport";
 
 const PlaybackMap = dynamic(() => import("@/components/PlaybackMap"), {
@@ -177,9 +178,13 @@ export default function ResultsPage() {
   }
 
   const demo = resultsData?.demo as BengaluruDemo | undefined;
+  const explanationPanel = paramsRoute?.id ? (
+    <SimulationExplanation key={paramsRoute.id} jobUrl={`${API_URL}/api/simulation-jobs/${paramsRoute.id}`} />
+  ) : null;
   if (demo) {
     return (
       <BengaluruReport demo={demo}>
+        {explanationPanel}
         <section className="overflow-hidden rounded-xl border border-slate-700 bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <div>
@@ -249,6 +254,7 @@ export default function ResultsPage() {
       </header>
 
       <main className="p-6 max-w-7xl mx-auto space-y-6">
+        {explanationPanel}
 
         {resultsData?.baseline_completed_trips != null && (
           <p className="text-sm text-slate-300">

@@ -1,5 +1,7 @@
 """traffic-labs Intelligent Network Simulation Backend Application."""
 
+import json
+import logging
 import os
 import sys
 from contextlib import asynccontextmanager
@@ -17,6 +19,7 @@ os.environ["PATH"] = f"{os.path.join(SUMO_HOME, 'bin')}:{os.environ.get('PATH', 
 if os.path.join(SUMO_HOME, "tools") not in sys.path:
     sys.path.append(os.path.join(SUMO_HOME, "tools"))
 
+from agents.result_explainer import explain_result
 from api.routes import router
 from api.schemas import SimulationRequest
 from api.simulation_jobs import SimulationJobs
@@ -70,6 +73,24 @@ def get_simulation_result(job_id: str, request: Request):
     if job["status"] != "completed":
         raise HTTPException(409, "Simulation result is unavailable.")
     return FileResponse(jobs.result_path(job_id), media_type="application/json")
+
+
+@app.post("/api/simulation-jobs/{job_id}/explanation")
+def explain_simulation_job(job_id: str, request: Request):
+    jobs = request.app.state.simulation_jobs
+    job = jobs.status(job_id)
+    if job is None:
+        raise HTTPException(404, "Simulation job not found.")
+    if job["status"] != "completed":
+        raise HTTPException(409, "Run a simulation before requesting an explanation.")
+    try:
+        saved_result = json.loads(jobs.result_path(job_id).read_text(encoding="utf-8"))
+        return explain_result(saved_result)
+    except ImportError as exc:
+        raise HTTPException(503, "Install requirements-explanations.txt to enable Strands.") from exc
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Local explanation failed: %s", type(exc).__name__)
+        raise HTTPException(503, "Local explanation failed. Check Ollama and its llama3.2:3b model, then retry.") from exc
 
 
 @app.get("/api/simulation-jobs/{job_id}/replay")

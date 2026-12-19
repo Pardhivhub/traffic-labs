@@ -186,3 +186,21 @@ plans. Example runs use synthetic demand and are suitable for screening.
 
 ## 📄 License
 Copyright (c) 2026 Pardhiv Krishna. Distributed under the MIT License. See `LICENSE` for more information.
+
+
+## Explain simulation results locally with AWS Strands Agents
+
+Install the optional Python dependency from the backend directory:
+
+```sh
+pip install -r requirements-explanations.txt
+ollama pull llama3.2:3b
+```
+
+Start Ollama and the usual Traffic Labs backend. Run a simulation and select
+**Explain results** on the results page. The backend reads the completed job's
+stored SUMO metrics and passes them to AWS Strands Agents, which runs inference
+through Ollama on the loopback interface. The agent selects which finding to
+lead with. Traffic Labs computes each comparison from the saved results and
+displays those findings alongside the exact simulation values. This uses local
+compute and requires no AWS account, Bedrock calls, paid API key, or EC2 instance.
